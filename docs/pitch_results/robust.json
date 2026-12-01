@@ -1,0 +1,424 @@
+{
+ "latency_us": 50,
+ "block_min": 10,
+ "tickers": {
+  "INTC": {
+   "1 AS baseline": {
+    "pnl_liquidated_$": -113.87,
+    "pnl_mtm_$": -113.58,
+    "fills": 335,
+    "blocks_$": [
+     -9.64,
+     -6.87,
+     -10.61,
+     -1.75,
+     -4.64,
+     -1.44,
+     -1.03,
+     -5.47,
+     -3.41,
+     -5.5,
+     -4.03,
+     -5.06,
+     -12.8,
+     -5.12,
+     -14.21,
+     -22.0
+    ],
+    "fills_per_block": [
+     23,
+     15,
+     26,
+     18,
+     14,
+     6,
+     8,
+     7,
+     12,
+     28,
+     22,
+     13,
+     46,
+     24,
+     31,
+     42
+    ],
+    "blocks_positive": 0,
+    "blocks_negative": 16,
+    "n_blocks": 16,
+    "bootstrap_ci95_$": [
+     -158.57,
+     -74.87
+    ],
+    "p_bootstrap_le_0": 1.0,
+    "markout_1s": {
+     "mean_ticks": -0.219,
+     "t": -7.21,
+     "n_fills": 335
+    },
+    "validation_window_pnl_$": -99.97
+   },
+   "5 penny, first-in-queue only": {
+    "pnl_liquidated_$": -15.0,
+    "pnl_mtm_$": -14.78,
+    "fills": 394,
+    "blocks_$": [
+     -4.5,
+     -1.5,
+     -2.0,
+     -2.0,
+     1.5,
+     -1.0,
+     1.5,
+     0.5,
+     1.0,
+     -2.5,
+     0.5,
+     -2.0,
+     -8.0,
+     3.57,
+     -2.35,
+     2.5
+    ],
+    "fills_per_block": [
+     23,
+     21,
+     29,
+     16,
+     17,
+     9,
+     7,
+     15,
+     7,
+     33,
+     20,
+     12,
+     45,
+     41,
+     41,
+     58
+    ],
+    "blocks_positive": 7,
+    "blocks_negative": 9,
+    "n_blocks": 16,
+    "bootstrap_ci95_$": [
+     -37.62,
+     6.3
+    ],
+    "p_bootstrap_le_0": 0.9113,
+    "markout_1s": {
+     "mean_ticks": 0.03,
+     "t": 1.01,
+     "n_fills": 394
+    },
+    "validation_window_pnl_$": -14.26
+   },
+   "7b penny first-only + flow defend": {
+    "pnl_liquidated_$": 42.56,
+    "pnl_mtm_$": 43.15,
+    "fills": 178,
+    "blocks_$": [
+     0.4,
+     1.38,
+     1.76,
+     5.68,
+     0.78,
+     2.04,
+     1.73,
+     5.27,
+     -2.16,
+     -1.5,
+     -1.01,
+     1.66,
+     -3.2,
+     3.82,
+     10.51,
+     16.0
+    ],
+    "fills_per_block": [
+     11,
+     13,
+     11,
+     9,
+     5,
+     3,
+     6,
+     4,
+     3,
+     15,
+     6,
+     6,
+     28,
+     18,
+     16,
+     24
+    ],
+    "blocks_positive": 12,
+    "blocks_negative": 4,
+    "n_blocks": 16,
+    "bootstrap_ci95_$": [
+     9.55,
+     83.61
+    ],
+    "p_bootstrap_le_0": 0.004,
+    "markout_1s": {
+     "mean_ticks": 0.261,
+     "t": 6.87,
+     "n_fills": 178
+    },
+    "validation_window_pnl_$": 27.93,
+    "placebo_wrong_side": {
+     "pnl_liquidated_$": -46.66,
+     "fills": 76,
+     "markout_1s": {
+      "mean_ticks": -0.408,
+      "t": -11.76,
+      "n_fills": 76
+     }
+    },
+    "placebo_shifted_signal": {
+     "pnl_$_each": [
+      -1.47,
+      -28.35,
+      -33.83,
+      -20.3,
+      0.58,
+      -0.8,
+      -22.06,
+      13.39,
+      -5.85,
+      1.34,
+      -4.34,
+      -0.81,
+      -16.17,
+      3.0,
+      -22.33,
+      -5.0,
+      -19.57,
+      -9.17,
+      2.2,
+      -17.66
+     ],
+     "share_beating_real": 0.0
+    },
+    "overlay": {
+     "flow_window_ms": 200,
+     "flow_net": 1,
+     "spy_window_ms": null,
+     "spy_k": 1.0,
+     "spy_hold_ms": 100.0
+    },
+    "pct_time_pulling": 52.6
+   }
+  },
+  "MSFT": {
+   "1 AS baseline": {
+    "pnl_liquidated_$": -171.38,
+    "pnl_mtm_$": -170.66,
+    "fills": 505,
+    "blocks_$": [
+     -14.14,
+     -3.59,
+     -10.65,
+     -11.32,
+     -8.68,
+     -1.77,
+     -6.97,
+     -6.44,
+     -10.88,
+     -5.18,
+     -2.47,
+     -8.56,
+     -18.36,
+     -26.42,
+     -18.62,
+     -16.6
+    ],
+    "fills_per_block": [
+     25,
+     27,
+     29,
+     17,
+     17,
+     32,
+     21,
+     42,
+     13,
+     20,
+     19,
+     27,
+     58,
+     53,
+     45,
+     60
+    ],
+    "blocks_positive": 0,
+    "blocks_negative": 16,
+    "n_blocks": 16,
+    "bootstrap_ci95_$": [
+     -223.75,
+     -121.47
+    ],
+    "p_bootstrap_le_0": 1.0,
+    "markout_1s": {
+     "mean_ticks": -0.302,
+     "t": -12.33,
+     "n_fills": 505
+    },
+    "validation_window_pnl_$": -154.55
+   },
+   "5 penny, first-in-queue only": {
+    "pnl_liquidated_$": -36.96,
+    "pnl_mtm_$": -36.95,
+    "fills": 573,
+    "blocks_$": [
+     -1.0,
+     -4.0,
+     -1.0,
+     1.0,
+     -7.0,
+     -1.5,
+     3.5,
+     0.0,
+     -0.44,
+     -8.28,
+     -2.12,
+     -0.82,
+     -8.45,
+     -9.07,
+     -2.32,
+     4.54
+    ],
+    "fills_per_block": [
+     38,
+     20,
+     24,
+     24,
+     22,
+     32,
+     27,
+     30,
+     29,
+     18,
+     25,
+     38,
+     60,
+     54,
+     50,
+     82
+    ],
+    "blocks_positive": 3,
+    "blocks_negative": 12,
+    "n_blocks": 16,
+    "bootstrap_ci95_$": [
+     -68.44,
+     -6.97
+    ],
+    "p_bootstrap_le_0": 0.993,
+    "markout_1s": {
+     "mean_ticks": -0.033,
+     "t": -1.32,
+     "n_fills": 573
+    },
+    "validation_window_pnl_$": -48.02
+   },
+   "7b penny first-only + flow defend": {
+    "pnl_liquidated_$": 30.86,
+    "pnl_mtm_$": 31.11,
+    "fills": 263,
+    "blocks_$": [
+     1.0,
+     -4.0,
+     2.5,
+     5.5,
+     -4.0,
+     -0.5,
+     7.0,
+     -2.0,
+     8.5,
+     -7.5,
+     1.5,
+     6.0,
+     2.07,
+     -5.27,
+     9.2,
+     11.11
+    ],
+    "fills_per_block": [
+     17,
+     14,
+     15,
+     13,
+     13,
+     18,
+     14,
+     14,
+     5,
+     14,
+     11,
+     16,
+     26,
+     25,
+     20,
+     28
+    ],
+    "blocks_positive": 10,
+    "blocks_negative": 6,
+    "n_blocks": 16,
+    "bootstrap_ci95_$": [
+     -11.48,
+     73.56
+    ],
+    "p_bootstrap_le_0": 0.0767,
+    "markout_1s": {
+     "mean_ticks": 0.137,
+     "t": 4.23,
+     "n_fills": 263
+    },
+    "validation_window_pnl_$": 27.94,
+    "placebo_wrong_side": {
+     "pnl_liquidated_$": -40.0,
+     "fills": 108,
+     "markout_1s": {
+      "mean_ticks": -0.356,
+      "t": -9.03,
+      "n_fills": 108
+     }
+    },
+    "placebo_shifted_signal": {
+     "pnl_$_each": [
+      -6.02,
+      -21.74,
+      -9.4,
+      -28.15,
+      0.2,
+      -8.76,
+      -21.77,
+      -1.77,
+      -14.7,
+      -3.8,
+      -36.0,
+      -19.44,
+      -32.7,
+      -17.19,
+      1.2,
+      -17.8,
+      -17.34,
+      -9.56,
+      -2.16,
+      -32.34
+     ],
+     "share_beating_real": 0.0
+    },
+    "overlay": {
+     "flow_window_ms": 5000,
+     "flow_net": 1,
+     "spy_window_ms": null,
+     "spy_k": 1.0,
+     "spy_hold_ms": 100.0
+    },
+    "pct_time_pulling": 81.0
+   }
+  }
+ }
+}
