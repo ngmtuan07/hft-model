@@ -1,0 +1,10 @@
+# Build environment for the KV260 board contestant: aarch64 Ubuntu 22.04, the same OS as the Kria
+# Ubuntu image, so binaries built here run on the board. Runs natively on Apple silicon; on x86 it
+# needs QEMU emulation (Docker Desktop has it; on Linux: docker run --privileged --rm tonistiigi/binfmt --install arm64).
+#
+#   docker build --platform linux/arm64 -t kv260-board-build -f fpga/docker/Dockerfile.board fpga/docker
+#   (or just: fpga/docker/build_board.sh)
+FROM --platform=linux/arm64 ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends g++ make file ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /w

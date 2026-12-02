@@ -1,0 +1,122 @@
+
+
+================================================================
+== Synthesis Summary Report of 'quote_engine'
+================================================================
++ General Information: 
+    * Date:           Sun Nov 29 23:16:48 2026
+    * Version:        2023.2 (Build 4023990 on Oct 11 2023)
+    * Project:        quote_engine_prj
+    * Solution:       sol1 (Vivado IP Flow Target)
+    * Product family: zynquplus
+    * Target device:  xck26-sfvc784-2LV-c
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +----------------+------+------+---------+--------+----------+---------+------+----------+---------+---------+-----------+-----------+-----+
+    |     Modules    | Issue|      | Latency | Latency| Iteration|         | Trip |          |         |         |           |           |     |
+    |     & Loops    | Type | Slack| (cycles)|  (ns)  |  Latency | Interval| Count| Pipelined|  BRAM   |   DSP   |     FF    |    LUT    | URAM|
+    +----------------+------+------+---------+--------+----------+---------+------+----------+---------+---------+-----------+-----------+-----+
+    |+ quote_engine  |     -|  0.06|       10|  33.330|         -|        1|     -|  yes(flp)|  2 (~0%)|  8 (~0%)|  2675 (1%)|  1667 (1%)|    -|
+    +----------------+------+------+---------+--------+----------+---------+------+----------+---------+---------+-----------+-----------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* AXIS
++-----------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| Interface | Direction | Register Mode | TDATA | TKEEP | TLAST | TREADY | TSTRB | TVALID |
++-----------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| s_in      | in        | both          | 256   | 32    | 1     | 1      | 32    | 1      |
+| s_out     | out       | both          | 128   | 16    | 1     | 1      | 16    | 1      |
++-----------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+
+* TOP LEVEL CONTROL
++-----------+--------------+----------+
+| Interface | Type         | Ports    |
++-----------+--------------+----------+
+| ap_clk    | clock        | ap_clk   |
+| ap_rst_n  | reset        | ap_rst_n |
+| ap_ctrl   | ap_ctrl_none |          |
++-----------+--------------+----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++----------+-----------+----------------------------------------------------------+
+| Argument | Direction | Datatype                                                 |
++----------+-----------+----------------------------------------------------------+
+| s_in     | in        | stream<hls::axis<ap_uint<256>, 0, 0, 0, '8', false>, 0>& |
+| s_out    | out       | stream<hls::axis<ap_uint<128>, 0, 0, 0, '8', false>, 0>& |
++----------+-----------+----------------------------------------------------------+
+
+* SW-to-HW Mapping
++----------+--------------+-----------+
+| Argument | HW Interface | HW Type   |
++----------+--------------+-----------+
+| s_in     | s_in         | interface |
+| s_out    | s_out        | interface |
++----------+--------------+-----------+
+
+
+================================================================
+== Bind Op Report
+================================================================
++---------------------------+-----+--------+-----------+-----+--------+---------+
+| Name                      | DSP | Pragma | Variable  | Op  | Impl   | Latency |
++---------------------------+-----+--------+-----------+-----+--------+---------+
+| + quote_engine            | 8   |        |           |     |        |         |
+|   add_ln18_fu_643_p2      |     |        | add_ln18  | add | fabric | 0       |
+|   mul_32s_32s_48_2_1_U3   | 4   |        | mul_ln19  | mul | auto   | 1       |
+|   r_1_fu_657_p2           |     |        | r_1       | sub | fabric | 0       |
+|   sub_ln21_fu_678_p2      |     |        | sub_ln21  | sub | fabric | 0       |
+|   mul_32ns_24ns_48_2_1_U1 | 2   |        | mul_ln7   | mul | auto   | 1       |
+|   prod_fu_527_p2          |     |        | prod      | add | fabric | 0       |
+|   mul_32ns_24ns_48_2_1_U2 | 2   |        | mul_ln7_1 | mul | auto   | 1       |
+|   prod_1_fu_570_p2        |     |        | prod_1    | add | fabric | 0       |
+|   r_2_fu_706_p2           |     |        | r_2       | add | fabric | 0       |
+|   sub_ln29_fu_734_p2      |     |        | sub_ln29  | sub | fabric | 0       |
+|   ask_fu_762_p2           |     |        | ask       | sub | fabric | 0       |
+|   add_ln33_fu_711_p2      |     |        | add_ln33  | add | fabric | 0       |
+|   ask_1_fu_716_p2         |     |        | ask_1     | add | fabric | 0       |
+|   sub_ln38_fu_498_p2      |     |        | sub_ln38  | sub | fabric | 0       |
++---------------------------+-----+--------+-----------+-----+--------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
++----------------+---------+------+------+------+--------+----------+------+---------+------------------+
+| Name           | Usage   | Type | BRAM | URAM | Pragma | Variable | Impl | Latency | Bitwidth, Depth, |
+|                |         |      |      |      |        |          |      |         | Banks            |
++----------------+---------+------+------+------+--------+----------+------+---------+------------------+
+| + quote_engine |         |      | 2    | 0    |        |          |      |         |                  |
+|   lut_U        | ram_s2p |      | 2    |      | pragma | lut      | bram | 1       | 32, 1024, 1      |
++----------------+---------+------+------+------+--------+----------+------+---------+------------------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Valid Pragma Syntax
++--------------+-------------------------------------+---------------------------------------------+
+| Type         | Options                             | Location                                    |
++--------------+-------------------------------------+---------------------------------------------+
+| inline       |                                     | ./hls_compat.hpp:21 in get_w                |
+| inline       |                                     | ./hls_compat.hpp:26 in set_w                |
+| inline       |                                     | quote_engine.cpp:4 in qbin                  |
+| inline       |                                     | quote_engine.cpp:16 in quote_core           |
+| interface    | mode=axis port=s_in                 | quote_engine.cpp:43 in quote_engine, s_in   |
+| interface    | mode=axis port=s_out                | quote_engine.cpp:44 in quote_engine, s_out  |
+| interface    | mode=ap_ctrl_none port=return       | quote_engine.cpp:45 in quote_engine, return |
+| pipeline     | II=1 style=flp                      | quote_engine.cpp:49 in quote_engine         |
+| bind_storage | variable=lut type=ram_s2p impl=bram | quote_engine.cpp:53 in quote_engine, lut    |
+| dependence   | variable=lut type=inter false       | quote_engine.cpp:56 in quote_engine, lut    |
++--------------+-------------------------------------+---------------------------------------------+
+
+

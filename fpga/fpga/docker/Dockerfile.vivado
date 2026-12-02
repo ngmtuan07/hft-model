@@ -1,0 +1,30 @@
+# OS environment for AMD Vivado / Vitis HLS 2023.2: x86-64 Ubuntu 22.04. Runs natively on an x86 Linux
+# host, or on an Apple silicon Mac under Docker Desktop's Rosetta translation (Settings -> General ->
+# "Use Rosetta for x86_64/amd64 emulation"; without Rosetta it falls back to QEMU, which is far too slow).
+#
+# The tools themselves are NOT baked into the image (40-100 GB, and the installer needs your AMD account).
+# Install them once, either on a Linux host under /tools/Xilinx (see fpga/KV260_BUILD.md) or into a Docker
+# volume with fpga/docker/install_vivado.sh (any host, including a Mac), then:
+#
+#   docker build --platform linux/amd64 -t kv260-vivado -f fpga/docker/Dockerfile.vivado fpga/docker
+#   fpga/docker/run_vivado.sh hls          # HLS: csim + csynth + IP export
+#   fpga/docker/run_vivado.sh cosim        # C/RTL co-simulation on 2k vectors
+#   fpga/docker/run_vivado.sh bitstream    # block design -> overlay/quote_engine.{bit,hwh}
+FROM --platform=linux/amd64 ubuntu:22.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends \
+        libtinfo5 libncurses5 libx11-6 libxext6 libxrender1 libxtst6 libxi6 libfreetype6 fontconfig \
+        libgtk2.0-0 libnss3 libasound2 libsm6 libxft2 \
+        locales make gcc g++ python3 unzip xz-utils file ca-certificates \
+    && locale-gen en_US.UTF-8 && rm -rf /var/lib/apt/lists/*
+ENV LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+# Vitis HLS 2023.2 ships its own gcc 8.3, which does not search Ubuntu 22.04's multiarch directories:
+# without these, csim fails with "bits/wordsize.h: No such file or directory" (and later "cannot find crt1.o").
+ENV CPATH=/usr/include/x86_64-linux-gnu LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
+# Vivado's license/WebTalk host-ID code (libXil_lmgr11.so) dlopen()s libudev.so.1 and scans devices, which
+# aborts inside this container ("realloc(): invalid pointer" in udev_enumerate_scan_devices, at launch_runs).
+# Preload a fake libudev.so.1 (same soname, so dlopen returns it) that reports no devices.
+COPY fake_udev.c /tmp/fake_udev.c
+RUN gcc -shared -fPIC -O2 -Wl,-soname,libudev.so.1 -o /usr/local/lib/fake-libudev.so.1 /tmp/fake_udev.c && rm /tmp/fake_udev.c
+ENV LD_PRELOAD=/usr/local/lib/fake-libudev.so.1
+WORKDIR /w
