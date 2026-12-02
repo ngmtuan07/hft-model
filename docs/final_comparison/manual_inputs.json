@@ -1,0 +1,56 @@
+{
+ "_about": "Numbers that exist only as prose (no committed data file). Every entry names the line it was copied from and the setup it was measured on. bench/final_comparison.py reads this file; nothing else in the comparison is typed in by hand.",
+ "setups": {
+  "wsl": "WSL loopback UDP (Windows host, model not recorded); INTC 13:15, 120 s at 10x; penny + flow; races judged on arrival at the exchange",
+  "docker": "Linux 7.0 in Docker on an Apple M1, loopback, 8 vCPUs; AAPL from 10:00, 30 s at 10x; identical C++ engines",
+  "macos_ref": "macOS loopback (Mac model not recorded); same race script as the Docker runs",
+  "race3": "3-way race, INTC 10:00, 60 s at 10x, A-S + CST fixed point; races judged on self-reported decision time (tie within 42 ns). C++ on a Mac M4 (network path to the exchange not recorded); KV260 ARM and fabric over Ethernet",
+  "kv260": "AMD Kria KV260 (Cortex-A53 ARM + programmable logic at 250 MHz); 100,000 golden INTC vectors, no networking"
+ },
+ "entries": {
+  "tuned_linux_decision_ns": {
+   "lo": 83, "hi": 211,
+   "what": "decision time inside the tuned C++ trader (penny + flow)",
+   "setup": "docker",
+   "source": "exchange/README.md:193"
+  },
+  "tuned_linux_reaction_us": {
+   "p50_lo": 2.4, "p50_hi": 2.8, "p99_lo": 11, "p99_hi": 14, "p999_lo": 20, "p999_hi": 36,
+   "what": "market data -> order at the exchange; exchange and both contestants run with --core --busy-poll 50 --kernel-ts",
+   "setup": "docker",
+   "source": "exchange/README.md:190"
+  },
+  "untuned_linux_reaction_us": {
+   "p50_lo": 7.4, "p50_hi": 7.7, "p99_lo": 57, "p99_hi": 90, "p999_lo": 1400, "p999_hi": 2600,
+   "what": "market data -> order at the exchange, no tuning",
+   "setup": "docker",
+   "source": "exchange/README.md:189"
+  },
+  "macos_reaction_us": {
+   "p50_lo": 62, "p50_hi": 78, "p99_lo": 230, "p99_hi": 690,
+   "what": "market data -> order at the exchange, macOS reference",
+   "setup": "macos_ref",
+   "source": "exchange/README.md:188"
+  },
+  "docker_race_split": {
+   "value": "n/a (identical engines)",
+   "what": "tuned run split 48/52 and untuned 55/45, but both contestants were the same C++ engine",
+   "setup": "docker",
+   "source": "exchange/README.md:189-190"
+  },
+  "wsl_in_process_us": {
+   "cpp_lo": 0.8, "cpp_hi": 1.0, "python": 49,
+   "what": "market data -> order handed to the kernel, inside the process (trader logs, not committed)",
+   "setup": "wsl",
+   "source": "docs/pitch_results/README.md:49"
+  },
+  "readme_decision_ns": {
+   "python_penny": 2300, "python_as": 12700,
+   "numba_penny": 9.8, "numba_as": 134,
+   "cpp_penny": 10, "cpp_as": 17,
+   "what": "the earlier published decision times (machine not recorded); kept only to compare with this re-run",
+   "setup": "unknown",
+   "source": "docs/pitch_results/README.md:46-48"
+  }
+ }
+}

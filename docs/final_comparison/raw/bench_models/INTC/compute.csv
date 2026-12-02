@@ -1,0 +1,7 @@
+model,numba_ns_per_quote_median,numba_ns_per_quote_min,python_ns_per_quote,speedup_vs_python,n_states
+1 AS baseline,17.48,17.12,1880.5,107.6,230418
+2 AS+CST skew,19.31,18.94,2661.3,137.8,230418
+3 AS+CST+gate,19.33,18.78,2608.0,134.9,230418
+4 AS+CST+gate fixed-point (FPGA),5.7,5.65,2102.8,368.9,230418
+"5 penny, first-in-queue only",1.85,1.72,567.2,306.9,230418
+"6 penny, joins queues (control)",1.78,1.76,557.7,312.7,230418

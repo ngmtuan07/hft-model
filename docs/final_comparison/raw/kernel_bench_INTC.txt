@@ -1,0 +1,4 @@
+230418 book states from output/kernel_vectors/INTC, 21 timed passes each
+penny          4.05 ns/quote median      3.43 min   mismatches vs numba: 0 / 230418
+as_float       5.77 ns/quote median      5.17 min   mismatches vs numba: 0 / 230418
+as_fixed       3.71 ns/quote median      3.44 min   mismatches vs numba: 0 / 230418

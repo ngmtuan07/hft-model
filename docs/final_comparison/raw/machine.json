@@ -1,0 +1,21 @@
+{
+ "hw_model": "Mac14,2",
+ "cpu": "Apple M2",
+ "cores": 8,
+ "memory_gb": 16,
+ "os": "macOS 26.6.2",
+ "compiler": "Apple clang version 21.0.0 (clang-2100.0.123.102)",
+ "cxxflags": "-O3 -std=c++17 -mcpu=native (kernel_bench adds -ffp-contract=off)",
+ "python": "3.12.16",
+ "numba": "0.68.1",
+ "numpy": "2.2.6",
+ "measured": "2026-12-02",
+ "git_base": "9b66fa6",
+ "commands": [
+  "python bench/bench_models.py --data data/lobster --ticker INTC --skip-strategy --out docs/final_comparison/raw/bench_models",
+  "python bench/export_kernel_vectors.py --data data/lobster --ticker INTC",
+  "make -C exchange B=build-mac build-mac/kernel_bench && exchange/build-mac/kernel_bench output/kernel_vectors/INTC",
+  "(cd fpga/cpu-stoikov/model && PYTHONPATH=. python scripts/export_fpga_vectors.py --data ../../../data/lobster --ticker INTC)",
+  "make -C fpga/fpga/board B=build-mac && fpga/fpga/board/build-mac/board_contestant --engine sw --latency-bench fpga/output/fpga_vectors --csv docs/final_comparison/raw/m2-sw.csv"
+ ]
+}

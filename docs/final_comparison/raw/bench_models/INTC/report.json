@@ -1,0 +1,85 @@
+{
+ "ticker": "INTC",
+ "date": "2012-06-21",
+ "args": {
+  "data": "data/lobster",
+  "synthetic": false,
+  "ticker": "INTC",
+  "spy": false,
+  "events": 400000,
+  "lat_us": [
+   1,
+   10,
+   50,
+   100,
+   500,
+   1000,
+   5000
+  ],
+  "alpha": 0.5,
+  "gate": 0.5,
+  "maker_fee": 0.0,
+  "models": null,
+  "skip_strategy": true,
+  "skip_compute": false,
+  "compute_states": 1000000,
+  "compute_reps": 7,
+  "py_states": 50000,
+  "out": "docs/final_comparison/raw/bench_models"
+ },
+ "calibration": {
+  "sigma": 0.2986,
+  "k": 7.1325,
+  "unit": 436.9879
+ },
+ "compute": [
+  {
+   "model": "1 AS baseline",
+   "numba_ns_per_quote_median": 17.48,
+   "numba_ns_per_quote_min": 17.12,
+   "python_ns_per_quote": 1880.5,
+   "speedup_vs_python": 107.6,
+   "n_states": 230418
+  },
+  {
+   "model": "2 AS+CST skew",
+   "numba_ns_per_quote_median": 19.31,
+   "numba_ns_per_quote_min": 18.94,
+   "python_ns_per_quote": 2661.3,
+   "speedup_vs_python": 137.8,
+   "n_states": 230418
+  },
+  {
+   "model": "3 AS+CST+gate",
+   "numba_ns_per_quote_median": 19.33,
+   "numba_ns_per_quote_min": 18.78,
+   "python_ns_per_quote": 2608.0,
+   "speedup_vs_python": 134.9,
+   "n_states": 230418
+  },
+  {
+   "model": "4 AS+CST+gate fixed-point (FPGA)",
+   "numba_ns_per_quote_median": 5.7,
+   "numba_ns_per_quote_min": 5.65,
+   "python_ns_per_quote": 2102.8,
+   "speedup_vs_python": 368.9,
+   "n_states": 230418
+  },
+  {
+   "model": "5 penny, first-in-queue only",
+   "numba_ns_per_quote_median": 1.85,
+   "numba_ns_per_quote_min": 1.72,
+   "python_ns_per_quote": 567.2,
+   "speedup_vs_python": 306.9,
+   "n_states": 230418
+  },
+  {
+   "model": "6 penny, joins queues (control)",
+   "numba_ns_per_quote_median": 1.78,
+   "numba_ns_per_quote_min": 1.76,
+   "python_ns_per_quote": 557.7,
+   "speedup_vs_python": 312.7,
+   "n_states": 230418
+  }
+ ]
+}
