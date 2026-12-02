@@ -237,8 +237,10 @@ def write_table(d, rows):
       f"the FPGA fabric is {d['kv_mbox']['eng_p50']:g} ns **every time** (0 jitter on {d['kv_mbox']['n']:,} messages). "
       f"The M2's p50 is below its 42 ns clock tick, but its worst case is {fmt_ns(d['sw']['rt_max'])}.")
     tl = man["entries"]["tuned_linux_reaction_us"]
-    w(f"- **Fastest at the exchange:** tuned Linux C++ at {tl['p50_lo']}–{tl['p50_hi']} µs, on loopback in a VM. The FPGA board reaches the exchange "
-      f"in {fmt_ns(r3['fpga-kv260']['lat_p50'])}, of which {fmt_ns(r3['fpga-kv260']['net_p50'])} is network.")
+    w(f"- **Lowest reaction time measured:** tuned Linux C++ at {tl['p50_lo']}–{tl['p50_hi']} µs (Docker loopback). "
+      f"It can't be compared with the FPGA board's {fmt_ns(r3['fpga-kv260']['lat_p50'])}, because the board's path "
+      f"crosses real Ethernet ({fmt_ns(r3['fpga-kv260']['net_p50'])} of it is network) and the tuned Linux path never "
+      "leaves the machine.")
     td = man["entries"]["tuned_linux_decision_ns"]
     lo_ratio = (tl["p50_lo"] + tl["p50_hi"]) / 2 * 1e3 / ((td["lo"] + td["hi"]) / 2)
     hi_ratio = r3["fpga-kv260"]["lat_p50"] / r3["fpga-kv260"]["eng_p50"]

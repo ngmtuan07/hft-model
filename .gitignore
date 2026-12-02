@@ -13,3 +13,7 @@ fpga/vivado/overlay/
 .claude/
 exchange/build/
 exchange/build-linux/
+exchange/build-mac/
+fpga/fpga/board/build-mac/
+fpga/fpga/hls/tb
+fpga/cpu-stoikov/build/

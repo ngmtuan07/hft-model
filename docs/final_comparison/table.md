@@ -37,7 +37,7 @@ Source: `fpga/output/race-reported-mailbox/summary.json` (`timing.engine_ns`).
 ## Reading it
 
 - **Fastest decision:** on a CPU in a tight loop, C++ and numba take ~3.7 ns per quote. Per message, the FPGA fabric is 44 ns **every time** (0 jitter on 100,000 messages). The M2's p50 is below its 42 ns clock tick, but its worst case is 7.38 µs.
-- **Fastest at the exchange:** tuned Linux C++ at 2.4–2.8 µs, on loopback in a VM. The FPGA board reaches the exchange in 705 µs, of which 655 µs is network.
+- **Lowest reaction time measured:** tuned Linux C++ at 2.4–2.8 µs (Docker loopback). It can't be compared with the FPGA board's 705 µs, because the board's path crosses real Ethernet (655 µs of it is network) and the tuned Linux path never leaves the machine.
 - **The network dominates.** Reaction time is ~18× the decision time even on tuned Linux loopback, and ~16,012× for the FPGA board over Ethernet (see the reaction chart). A faster model only helps once the network path is fixed.
 
 ## Re-run vs earlier numbers (decision time per quote)
