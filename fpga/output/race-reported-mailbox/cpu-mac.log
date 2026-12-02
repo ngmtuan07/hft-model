@@ -1,0 +1,7 @@
+cpu-mac: model C_INV 677 C_HALF 32768 Q_RECIP 34318 MAX_POS 5 lots (100 shares/lot), LUT 1024 entries
+cpu-mac: registered as contestant 1 (quote engine: cpu quote_core)
+cpu-mac: exchange silent for 5 s, exiting
+cpu-mac: md 16919, quotes 16919, orders 365, cancels 335, rejects 4, fills 35, position +50
+cpu-mac: compute (cpu quote_core) p50 0ns p99 125ns p99.9 295ns max 3.0us
+cpu-mac: tick-to-trade in process (user rx -> orders handed to kernel): p50 6.8us p99 26.6us p99.9 99.3us (n=440)
+cpu-mac: stages p50: in 42ns, compute 0ns, out 6.8us

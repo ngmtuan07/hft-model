@@ -1,0 +1,8 @@
+arm-kv260: pinned to core 2
+arm-kv260: memory locked
+arm-kv260: registered as contestant 2 (quote engine: cpu quote_core)
+arm-kv260: exchange silent for 5 s, exiting
+arm-kv260: md 15306, quotes 15306, orders 360, cancels 333, rejects 11, fills 37, position +0
+arm-kv260: compute (cpu quote_core) p50 171ns p99 655ns p99.9 1.4us max 1.8us
+arm-kv260: tick-to-trade in process (user rx -> orders handed to kernel): p50 25.6us p99 84.0us p99.9 90.8us (n=427)
+arm-kv260: stages p50: in 211ns, compute 171ns, out 25.1us

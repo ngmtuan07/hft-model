@@ -1,0 +1,11 @@
+PS<->PL path: fpga (AXI4 mailbox)
+fpga-kv260: model loaded into the fabric, cycle counter at 249997 kHz
+fpga-kv260: pinned to core 3
+fpga-kv260: memory locked
+fpga-kv260: registered as contestant 3 (quote engine: fpga (AXI4 mailbox))
+fpga-kv260: exchange silent for 5 s, exiting
+fpga-kv260: md 10666, quotes 10666, orders 334, cancels 305, rejects 7, fills 35, position +0
+fpga-kv260: compute (fpga (AXI4 mailbox)) p50 407ns p99 1.3us p99.9 30.2us max 69.7us
+fpga-kv260: engine cycles p50 11 p99 11 max 11 at 249997 kHz
+fpga-kv260: tick-to-trade in process (user rx -> orders handed to kernel): p50 54.3us p99 188.4us p99.9 524.7us (n=378)
+fpga-kv260: stages p50: in 311ns, compute 407ns, out 53.2us
