@@ -15,6 +15,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 ROOT = Path(__file__).resolve().parents[1]
 PITCH = ROOT / "output" / "pitch"
 DOCS = ROOT / "docs" / "pitch_results"
+FPGA_RACE = ROOT / "fpga" / "output" / "race-reported-mailbox" / "summary.json"
 OUT = DOCS / "benchmarks.pdf"
 
 # dataviz palette (fixed order) + text tokens
@@ -73,7 +74,7 @@ def pnl_at(rows_lats, ticker_data, model, lat, mode="gross"):
 def page_summary(pdf, sweeps, robust, lat, races):
     fig = plt.figure(figsize=PAGE)
     header(fig, "Benchmarks so far: speed is the strategy",
-           "Every model we built, benchmarked on real NASDAQ order-book data, plus measured implementation speed.", "1 / 6")
+           "Every model we built, benchmarked on real NASDAQ order-book data, plus measured implementation speed.", "1 / 7")
     r_i, r_m = robust["INTC"][BEST], robust["MSFT"][BEST]
     wins = {c["name"]: 0 for c in races[0]["contestants"]}
     total = 0
@@ -100,10 +101,10 @@ def page_summary(pdf, sweeps, robust, lat, races):
         ax.text(0.07, 0.18, small, fontsize=9.5, color=INK2, transform=ax.transAxes, linespacing=1.4)
     fig.text(0.05, 0.12,
              "What's in this file:  2 · model comparison   3 · PnL vs latency   4 · is the edge real?   "
-             "5 · implementation speed   6 · C++ vs Python race",
+             "5 · implementation speed   6 · C++ vs Python race   7 · FPGA",
              fontsize=10, color=INK2)
-    fig.text(0.05, 0.085, "FPGA latency: numbers in from Connor, to be added to page 5 once committed.",
-             fontsize=10, color=ORANGE, fontweight="bold")
+    fig.text(0.05, 0.085, "FPGA (KV260): 44 ns per decision, the same every time, bit-exact with the Python model "
+             "on 100,000 INTC updates.", fontsize=10, color=INK, fontweight="bold")
     pdf.savefig(fig); plt.close(fig)
 
 
@@ -112,7 +113,7 @@ def page_models(pdf, sweeps):
     fig, axes = plt.subplots(1, 2, figsize=PAGE, sharey=True)
     fig.subplots_adjust(left=0.22, right=0.95, top=0.80, bottom=0.17, wspace=0.12)
     header(fig, "Model choice: only penny + flow defence makes money before rebate",
-           "Test-window PnL at 50 µs latency. Light bar = no rebate, dark bar = with $0.002/share maker rebate.", "2 / 6")
+           "Test-window PnL at 50 µs latency. Light bar = no rebate, dark bar = with $0.002/share maker rebate.", "2 / 7")
     labels = [m[1] for m in MODELS]
     for ax, t in zip(axes, ("INTC", "MSFT")):
         lats, d = sweeps[t]
@@ -147,7 +148,7 @@ def page_latency(pdf, sweeps):
     fig, axes = plt.subplots(1, 3, figsize=PAGE)
     fig.subplots_adjust(left=0.07, right=0.95, top=0.80, bottom=0.25, wspace=0.3)
     header(fig, "The edge fades with latency",
-           "Penny + flow defence and first-in-line share vs simulated round-trip latency (no rebate).", "3 / 6")
+           "Penny + flow defence and first-in-line share vs simulated round-trip latency (no rebate).", "3 / 7")
     for ax, t, c in ((axes[0], "INTC", BLUE), (axes[0], "MSFT", ORANGE)):
         lats, d = sweeps[t]
         ys = [r["pnl_$"] for r in d["gross"][BEST]["rows"]]
@@ -190,7 +191,7 @@ def page_latency(pdf, sweeps):
 def page_robust(pdf, robust):
     fig = plt.figure(figsize=PAGE)
     header(fig, "Is the edge real?",
-           "Penny + flow defence at 50 µs, test window split into sixteen 10-minute blocks.", "4 / 6")
+           "Penny + flow defence at 50 µs, test window split into sixteen 10-minute blocks.", "4 / 7")
     gs = fig.add_gridspec(2, 2, left=0.07, right=0.97, top=0.82, bottom=0.15, hspace=0.75, wspace=0.22)
     for col, t in enumerate(("INTC", "MSFT")):
         r = robust[t][BEST]
@@ -233,44 +234,47 @@ def page_robust(pdf, robust):
 # ---------------------------------------------------------------- page 5
 def page_speed(pdf, lat):
     fig, ax = plt.subplots(figsize=PAGE)
-    fig.subplots_adjust(left=0.36, right=0.93, top=0.80, bottom=0.14)
+    fig.subplots_adjust(left=0.36, right=0.95, top=0.82, bottom=0.14)
     header(fig, "Implementation speed: what we measured",
-           "Log scale. Each bar is a measured median, from the benchmark named on the left.", "5 / 6")
-    rows = [  # label, ns, colour, group
-        ("Decision kernel · C++ penny", 10, GREEN),
-        ("Decision kernel · C++ fixed-point A-S (FPGA golden model)", 12, GREEN),
-        ("Decision kernel · C++ A-S float", 17, GREEN),
-        ("Decision kernel · numba penny", 9.8, BLUE),
-        ("Decision kernel · numba A-S", 134, BLUE),
-        ("Decision kernel · pure Python penny", 2300, ORANGE),
-        ("Decision kernel · pure Python A-S", 12700, ORANGE),
-        ("Tick-to-trade in process · C++", lat.get("C++ decision only", 1.0) * 1000, GREEN),
-        ("Tick-to-trade in process · Python", 49000, ORANGE),
-        ("Round trip at exchange (WSL UDP) · C++", lat.get("C++ via WSL UDP", 48) * 1000, GREEN),
-        ("Round trip at exchange (WSL UDP) · Python", lat.get("Python via WSL UDP", 69) * 1000, ORANGE),
-        ("FPGA decision time (Connor)", None, MUTED),
+           "Log scale. Each bar is a measured median. FPGA numbers: Connor's KV260 runs (fpga/output/latency, race-reported-mailbox).", "5 / 7")
+    rows = [  # label, ns, colour
+        ("Decision · FPGA fabric, fixed-point A-S (KV260)", 44, PINK),
+        ("Decision · C++ penny", 10, GREEN),
+        ("Decision · C++ fixed-point A-S (FPGA golden model)", 12, GREEN),
+        ("Decision · C++ A-S float", 17, GREEN),
+        ("Decision · numba penny", 9.8, BLUE),
+        ("Decision · numba A-S", 134, BLUE),
+        ("Decision · pure Python penny", 2300, ORANGE),
+        ("Decision · pure Python A-S", 12700, ORANGE),
+        ("Decision + ARM↔fabric hop · FPGA (KV260)", 410, PINK),
+        ("Decision in software · ARM CPU on the KV260", 219, YELLOW),
+        ("Tick-to-trade in process · C++ (laptop)", lat.get("C++ decision only", 1.0) * 1000, GREEN),
+        ("Tick-to-trade in process · ARM CPU (KV260)", 25600, YELLOW),
+        ("Tick-to-trade in process · Python (laptop)", 49000, ORANGE),
+        ("Tick-to-trade in process · FPGA board (KV260)", 54300, PINK),
+        ("Round trip at exchange · C++ (WSL UDP)", lat.get("C++ via WSL UDP", 48) * 1000, GREEN),
+        ("Round trip at exchange · Python (WSL UDP)", lat.get("Python via WSL UDP", 69) * 1000, ORANGE),
+        ("Round trip at exchange · FPGA board (Ethernet)", lat.get("FPGA board via Ethernet", 705) * 1000, PINK),
     ]
     y = list(range(len(rows)))
     for i, (lab, ns, c) in enumerate(rows):
-        if ns is None:
-            ax.text(1.2, i, "numbers in, not committed yet: add here", va="center", fontsize=9,
-                    color=MUTED, style="italic")
-            continue
         ax.barh(i, ns, color=c, height=0.62)
         txt = f"{ns:.0f} ns" if ns < 1000 else f"{ns / 1000:.1f} µs"
-        ax.text(ns * 1.15, i, txt, va="center", fontsize=9, color=INK)
-    ax.set_yticks(y, [r[0] for r in rows], fontsize=9)
+        ax.text(ns * 1.15, i, txt, va="center", fontsize=8.5, color=INK)
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=8.5)
     ax.set_xscale("log")
-    ax.set_xlim(1, 1e6)
+    ax.set_xlim(1, 3e6)
     ax.set_xticks([1, 10, 100, 1e3, 1e4, 1e5, 1e6], ["1 ns", "10 ns", "100 ns", "1 µs", "10 µs", "100 µs", "1 ms"])
     ax.grid(axis="y", visible=False)
-    ax.axvspan(1e5, 1e6, color=YELLOW, alpha=0.12, lw=0)
+    ax.axvspan(1e5, 3e6, color=YELLOW, alpha=0.12, lw=0)
     ax.set_ylim(len(rows) - 0.4, -1.2)
     ax.text(1.1e5, -0.75, "edge dies here (p. 3)", fontsize=8.5, color=INK2, va="center")
-    for yy in (6.5, 8.5, 10.5):
+    for yy in (7.5, 9.5, 13.5):
         ax.axhline(yy, color=GRID, lw=1)
-    fig.text(0.05, 0.06, "Green = C++, blue = numba, orange = Python. Under WSL the ~40 µs network path dominates the C++ "
-             "round trip, not our code;\nthe FPGA and native-Linux tuning target exactly that part.", fontsize=9, color=INK2)
+    fig.text(0.05, 0.06, "Pink = FPGA, yellow = the board's ARM CPU, green = C++, blue = numba, orange = Python. The FPGA decides in "
+             "44 ns every time, but on the KV260 the market data\nand orders go through the ARM's Linux network stack: "
+             "~53 µs to send, ~650 µs over the Ethernet link. The decision is no longer the bottleneck.",
+             fontsize=8.5, color=INK2)
     pdf.savefig(fig); plt.close(fig)
 
 
@@ -279,7 +283,7 @@ def page_race(pdf, races):
     fig, axes = plt.subplots(1, 2, figsize=PAGE)
     fig.subplots_adjust(left=0.08, right=0.96, top=0.78, bottom=0.2, wspace=0.3)
     header(fig, "Head to head: C++ vs Python on Lucas's exchange",
-           "Same penny + flow strategy, two contestants racing for the same quotes. Two 2-minute runs on INTC replay.", "6 / 6")
+           "Same penny + flow strategy, two contestants racing for the same quotes. Two 2-minute runs on INTC replay.", "6 / 7")
     names = ["cpp", "python"]
     cols = {"cpp": GREEN, "python": ORANGE}
     labels = {"cpp": "C++", "python": "Python"}
@@ -310,6 +314,66 @@ def page_race(pdf, races):
     pdf.savefig(fig); plt.close(fig)
 
 
+# ---------------------------------------------------------------- page 7
+def page_fpga(pdf):
+    d = json.loads(FPGA_RACE.read_text())
+    cs = {c["name"]: c for c in d["contestants"]}
+    who = [("fpga-kv260", "FPGA fabric (KV260)", PINK), ("arm-kv260", "ARM CPU (KV260)", YELLOW),
+           ("cpu-mac", "Mac CPU (M4 Max)", GREEN)]
+    fig, axes = plt.subplots(1, 2, figsize=PAGE)
+    fig.subplots_adjust(left=0.07, right=0.97, top=0.78, bottom=0.2, wspace=0.42)
+    header(fig, "FPGA vs CPU: same model, raced live on the exchange",
+           "Connor's run: fixed-point A-S + CST on INTC, 60 s, races judged on the engine time each contestant reports.", "7 / 7")
+    TICK = 42  # the Mac's clock ticks every 41.7 ns, so its fast decisions read as 0
+    ax = axes[0]
+    pcts = [("p50", "median"), ("p99", "p99"), ("max", "worst")]
+    w = 0.26
+    for j, (k, lab, c) in enumerate(who):
+        e = cs[k]["timing"]["engine_ns"]
+        vals = [max(e[p], TICK * 0.5) for p, _ in pcts]
+        xs = [i + (j - 1) * w for i in range(len(pcts))]
+        ax.bar(xs, vals, width=w - 0.03, color=c, label=lab)
+        for x, p in zip(xs, [e[p] for p, _ in pcts]):
+            ax.text(x, max(p, TICK * 0.5) * 1.12, f"{p:.0f}" if p >= TICK else f"<{TICK}", ha="center", fontsize=8.5, color=INK)
+    ax.set_yscale("log")
+    ax.set_ylim(10, 5000)
+    ax.set_yticks([10, 100, 1000], ["10", "100", "1,000"])
+    ax.minorticks_off()
+    ax.set_xticks(range(len(pcts)), [lab for _, lab in pcts])
+    ax.set_ylabel("decision time (ns, log)")
+    ax.set_title("Decision time during the race")
+    ax.legend(loc="upper left", fontsize=8.5)
+    ax.grid(axis="x", visible=False)
+
+    ax = axes[1]
+    stages = [("compute_ns", "decision\n(incl. ARM↔fabric hop)"), ("out_ns", "sending\nthe order"),
+              ("network_ns", "network to\nthe exchange")]
+    for j, (k, lab, c) in enumerate(who):
+        t = cs[k]["timing"]
+        vals = [max(t[s_]["p50"], TICK * 0.5) for s_, _ in stages]
+        ys = [i + (j - 1) * w for i in range(len(stages))]
+        ax.barh(ys, vals, height=w - 0.03, color=c, label=lab)
+        for yv, v in zip(ys, [t[s_]["p50"] for s_, _ in stages]):
+            txt = f"<{TICK} ns" if v < TICK else (f"{v:.0f} ns" if v < 1000 else f"{v / 1000:.1f} µs")
+            ax.text(max(v, TICK * 0.5) * 1.15, yv, txt, va="center", fontsize=8.5, color=INK)
+    ax.set_xscale("log")
+    ax.set_xlim(10, 1e7)
+    ax.set_xticks([10, 1e3, 1e5, 1e7], ["10 ns", "1 µs", "100 µs", "10 ms"])
+    ax.set_yticks(range(len(stages)), [lab for _, lab in stages])
+    ax.invert_yaxis()
+    ax.set_title("Where the time goes (median)")
+    ax.grid(axis="y", visible=False)
+    r = {k: cs[k]["timing"]["reported"] for k, _, _ in who}
+    fig.text(0.07, 0.11,
+             f"The fabric beat the board's ARM on every update and never varied (44 ns, worst case = median). The Mac's M4 is faster at the median "
+             f"(it won {r['cpu-mac']['win_pct']:.0f}% of its races)\nbut has a tail: p99 167 ns, worst 291 ns. On the board, sending the order (~53 µs) "
+             "and the Ethernet link (~650 µs) dwarf the decision itself.",
+             fontsize=8.5, color=INK2)
+    fig.text(0.07, 0.065, "Caveat: the FPGA runs the A-S + CST model, not penny + flow (the model that makes money on pages 2–4).",
+             fontsize=8.5, color=ORANGE, fontweight="bold")
+    pdf.savefig(fig); plt.close(fig)
+
+
 def main():
     sweeps, robust, lat, races = load()
     with PdfPages(OUT) as pdf:
@@ -319,6 +383,7 @@ def main():
         page_robust(pdf, robust)
         page_speed(pdf, lat)
         page_race(pdf, races)
+        page_fpga(pdf)
         pdf.infodict()["Title"] = "HFT market making: benchmarks"
     print(OUT)
 

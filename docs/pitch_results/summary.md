@@ -85,3 +85,5 @@ Data: LOBSTER free sample, 2012-06-21. Calibration 09:35–10:35, overlay select
 - C++ decision only: 1 µs
 - C++ via WSL UDP: 48 µs
 - Python via WSL UDP: 69 µs
+- FPGA board via Ethernet: 705 µs
+- FPGA decision alone (fabric, no I/O): 44 ns

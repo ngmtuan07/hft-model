@@ -1,5 +1,7 @@
 {
   "C++ decision only": 1.0,
   "C++ via WSL UDP": 48.0,
-  "Python via WSL UDP": 69.0
+  "Python via WSL UDP": 69.0,
+  "FPGA board via Ethernet": 705.0,
+  "_fpga_engine_ns": 44
 }

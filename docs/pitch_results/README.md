@@ -19,7 +19,7 @@ Full tables: [summary.md](summary.md).
 |---|---|
 | ![](fig1_pnl_vs_latency_gross.png) | **Model choice.** Textbook Avellaneda-Stoikov loses everywhere (adverse selection). Pennying the spread but joining queues loses most. Being **first in line** fixes the price moves after our fills. **Penny + flow defence** is the only model positive before rebate on both stocks, and the edge fades with latency. |
 | ![](fig2_first_in_line_vs_latency.png) | **Why speed.** The share of fills where we were first in line falls from ~98% at 1 µs to ~25% at 5 ms. Queue position is decided in microseconds. |
-| ![](fig3_speed_to_money.png) | **Where we are.** Measured implementations on the curve. C++ decides in ~1 µs. Through WSL's UDP stack, C++ is 48 µs and Python 69 µs round trip. Both land on the flat part of the curve, before the cliff at ~100 µs–1 ms. |
+| ![](fig3_speed_to_money.png) | **Where we are.** Measured implementations on the curve. C++ decides in ~1 µs. Through WSL's UDP stack, C++ is 48 µs and Python 69 µs round trip. Both land on the flat part of the curve, before the cliff at ~100 µs–1 ms. The FPGA board decides in 44 ns but lands at 705 µs because of its network path. |
 | ![](fig4_cumulative_pnl.png) | **It's not one lucky trade.** The PnL builds through the afternoon. |
 
 ## 2. Is the edge real? (50 µs, 10-minute blocks)
@@ -49,9 +49,15 @@ the fills toxic or loses money. INTC is significant on its own; MSFT is borderli
 | Market data → order, inside the process | C++ **0.8–1.0 µs**, Python **49 µs** | trader logs |
 | Market data → order at the exchange (WSL loopback) | C++ **42–54 µs**, Python **68–70 µs** | exchange judge, 2 runs |
 | Head-to-head races won | **C++ 43 of 52**, Python 9 | same races |
+| Model decision, **FPGA fabric** (KV260, fixed-point A-S + CST) | **44 ns** (11 cycles at 250 MHz), the same every time, bit-exact on 100,000 of 100,000 INTC updates | `fpga/output/latency/latency.md` |
+| Decision plus the ARM↔fabric hop | 410 ns (FPGA) vs 219 ns (the board's ARM in software) | same |
+| Decision time during a live race, median / p99 / worst | FPGA 44 / 44 / 44 ns · Mac M4 <42 / 167 / 291 ns · board ARM 203 / 1,151 / 1,620 ns | `fpga/output/race-reported-mailbox/` |
+| Market data → order at the exchange, FPGA board | 705 µs median: ~53 µs sending through the ARM's Linux network stack, ~650 µs over the Ethernet link | same |
 
-Under WSL the network path (~40 µs) dominates the C++ number, not our code. Native Linux with the
-tuning in `exchange/tools/linux_tune.sh` should cut it a lot, and that's the FPGA's job too.
+Under WSL the network path (~40 µs) dominates the C++ number, not our code. On the KV260 it is even more extreme:
+the fabric decides in 44 ns, but the board's I/O puts it at 705 µs, past the cliff in fig3. The decision is no longer
+the bottleneck; getting data in and out is. Native Linux with the tuning in `exchange/tools/linux_tune.sh` helps the
+CPU side; for the FPGA, the next step would be handling the network in the fabric instead of on the ARM.
 
 ## 4. Caveats to say out loud
 - **One day** of free data. The block statistics show the result isn't one lucky stretch, not that it holds on other days.
@@ -60,4 +66,6 @@ tuning in `exchange/tools/linux_tune.sh` should cut it a lot, and that's the FPG
 - The rebate is an assumption ($0.002/share; real tiers vary).
 - Replaying history can't model other traders reacting to us. "First in line at 1 µs" means ahead of the 2012 participants.
 - AAPL (wide spread) loses with every model. Being first on a 19-tick spread protects nothing. This is a good "where it doesn't work" slide.
-- FPGA latency is **not measured yet**. It will be added to fig3 once Connor's board runs the same penny + flow logic.
+- The FPGA runs **A-S + CST, not penny + flow**. Its speed numbers are real, but the model on the board isn't the one
+  that makes money here. The fig3 point shows where penny + flow *would* land at the board's measured latency.
+- The Mac M4 beats the FPGA at the median decision time; the FPGA's advantage is that it never varies.

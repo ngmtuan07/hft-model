@@ -201,6 +201,9 @@ def cmd_figures(a):
     sw = load_sweep()
     rb = json.load(open(os.path.join(OUT, "robust.json"))) if os.path.exists(os.path.join(OUT, "robust.json")) else None
     lat_meas = json.load(open(a.latency)) if a.latency and os.path.exists(a.latency) else {}
+    # keys starting with "_" are notes, not points on the curve (e.g. the FPGA engine time in ns)
+    fpga_engine_ns = lat_meas.get("_fpga_engine_ns")
+    lat_meas = {k: v for k, v in lat_meas.items() if not k.startswith("_")}
     xs = sw["lats_us"]
     tick_list = [t for t in ("INTC", "MSFT") if t in sw["tickers"]]
     figs = []
@@ -266,9 +269,14 @@ def cmd_figures(a):
             yv = float(np.interp(np.log(us), np.log(xs), g))
             ax.axvline(us, color=MUTED, lw=0.8, ls=(0, (2, 2)), zorder=1)
             ax.plot([us], [yv], "o", ms=8, color=COLOR[hero], markeredgecolor=SURFACE, markeredgewidth=2, zorder=5)
-            ax.annotate(f"{impl}: {us:g} µs → ${yv:+.0f}", (us, yv), xytext=(6, -22 - 20 * k),
+            right = us >= 300  # far-right points: label to the left so it stays inside the axes
+            money = f"{'+' if yv >= 0 else '−'}${abs(yv):.0f}"
+            ax.annotate(f"{impl}: {us:g} µs → {money}", (us, yv), xytext=(8, 12) if right else (6, -22 - 20 * k),
                         textcoords="offset points", fontsize=8.5, color=INK, zorder=6,
                         bbox=dict(boxstyle="square,pad=0.15", fc=SURFACE, ec="none"))
+        if fpga_engine_ns:
+            ax.annotate(f"← FPGA decision alone: {fpga_engine_ns:g} ns (off the left edge)",
+                        (0.01, 0.03), xycoords="axes fraction", fontsize=8.5, color=INK2)
     axes[0].set_ylabel("PnL, test window ($)")
     fig.suptitle("Where our implementations land on the latency curve", x=0.01, ha="left", fontsize=13, fontweight="bold")
     fig.tight_layout(rect=(0, 0, 1, 0.94))
@@ -301,11 +309,11 @@ def cmd_figures(a):
         fig.savefig(p, dpi=160, facecolor=SURFACE)
         figs.append(p)
 
-    write_summary(sw, rb, lat_meas)
+    write_summary(sw, rb, lat_meas, fpga_engine_ns)
     print("\n".join(figs))
 
 
-def write_summary(sw, rb, lat_meas):
+def write_summary(sw, rb, lat_meas, fpga_engine_ns=None):
     xs = sw["lats_us"]
     L = []
     L.append("# Pitch results\n")
@@ -340,6 +348,8 @@ def write_summary(sw, rb, lat_meas):
         L.append("\n## Measured implementation latencies (round trip as seen by the exchange)\n")
         for k, v in sorted(lat_meas.items(), key=lambda t: t[1]):
             L.append(f"- {k}: {v:g} µs")
+        if fpga_engine_ns:
+            L.append(f"- FPGA decision alone (fabric, no I/O): {fpga_engine_ns:g} ns")
     with open(os.path.join(OUT, "summary.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
 
