@@ -17,3 +17,7 @@ exchange/build-mac/
 fpga/fpga/board/build-mac/
 fpga/fpga/hls/tb
 fpga/cpu-stoikov/build/
+
+# build outputs in any folder
+build/
+build-*/

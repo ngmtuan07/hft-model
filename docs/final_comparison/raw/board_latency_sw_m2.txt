@@ -1,3 +1,3 @@
-cpu quote_core (packets): 100000 messages, 0 not bit-exact -> /Users/shahrzadnazifi/hft-model/docs/final_comparison/raw/m2-sw.csv
+cpu quote_core (packets): 100000 messages, 0 not bit-exact -> docs/final_comparison/raw/m2-sw.csv
 round trip, ARM clock (packet written -> answer read): p50 0ns p99 42ns p99.9 125ns max 7.4us
 quote_core alone, bulk-timed on this CPU: 3.91 ns per message
