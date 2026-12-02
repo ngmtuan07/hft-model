@@ -1,0 +1,8 @@
+INTC 2012-06-21: cal 116,895 / val 230,465 / test 230,418 messages; sigma=0.299 k=7.132 unit=437
+  1 AS baseline                        numba   17.48 ns/quote   python    1880.5 ns/quote   x107.6
+  2 AS+CST skew                        numba   19.31 ns/quote   python    2661.3 ns/quote   x137.8
+  3 AS+CST+gate                        numba   19.33 ns/quote   python    2608.0 ns/quote   x134.9
+  4 AS+CST+gate fixed-point (FPGA)     numba    5.70 ns/quote   python    2102.8 ns/quote   x368.9
+  5 penny, first-in-queue only         numba    1.85 ns/quote   python     567.2 ns/quote   x306.9
+  6 penny, joins queues (control)      numba    1.78 ns/quote   python     557.7 ns/quote   x312.7
+-> docs/final_comparison/raw/bench_models/INTC
