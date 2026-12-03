@@ -83,8 +83,6 @@ def fig_models():
     axes[0].invert_yaxis()
     axes[0].get_yticklabels()[-1].set_fontweight("bold")
     axes[0].get_yticklabels()[-1].set_color(MAROON)
-    fig.text(0.0, -0.04, "Out-of-sample test window 13:15–15:55, 50 µs round trip, 100-share quotes, no exchange rebate. "
-             "LOBSTER NASDAQ, 21 June 2012.", fontsize=11.5, color=INK2)
     fig.tight_layout()
     save(fig, "1_model_comparison")
 
@@ -115,9 +113,6 @@ def fig_speed_money():
     ax.set_ylim(-70, 75)
     ax.set_ylabel("profit, penny + flow defence ($)")
     ax.set_xlabel("round trip: market data in → order at the exchange (log scale)")
-    fig.text(0.0, -0.06, "Markers are measured round trips, placed on the INTC backtest curve. C++ tuned Linux: Docker on an "
-             "M1, loopback. Python: WSL loopback.\nFPGA board: KV260 over Ethernet; its network path, not its 44 ns decision, "
-             "sets the 705 µs. No rebate.", fontsize=11.5, color=INK2)
     fig.tight_layout()
     save(fig, "2_speed_to_money")
 
@@ -181,7 +176,6 @@ def fig_cumulative():
     ax.set_xlim(0, 22)
     ax.set_ylabel("cumulative profit, INTC ($)")
     ax.grid(axis="x", visible=False)
-    fig.text(0.0, -0.04, "Out-of-sample afternoon, 50 µs round trip, no rebate, ten-minute steps.", fontsize=11.5, color=INK2)
     fig.tight_layout()
     save(fig, "4_cumulative_pnl")
 
@@ -205,9 +199,6 @@ def fig_decision_ladder():
     ax.minorticks_off()
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("time to compute one quote (log scale)")
-    fig.text(0.0, -0.06, "C++, numba and Python: median per call in a benchmark loop. FPGA: 11 clock cycles at 250 MHz, "
-             "the same on all 100,000 test updates.\nEvery version matches the Python reference model bit for bit.",
-             fontsize=11.5, color=INK2)
     fig.tight_layout()
     save(fig, "5_decision_time")
 
@@ -239,8 +230,6 @@ def fig_determinism():
     ax.set_xlim(-0.3, len(pts) - 0.2)
     ax.set_ylabel("decision time (ns, log scale)")
     ax.grid(axis="x", visible=False)
-    fig.text(0.0, -0.04, "Live 60 s race on the exchange, same A-S + CST model on all three, INTC. "
-             "Percentiles over each contestant's decisions.", fontsize=11.5, color=INK2)
     fig.tight_layout()
     save(fig, "6_fpga_determinism")
 
@@ -266,10 +255,6 @@ def fig_where_time_goes():
     ax.minorticks_off()
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("median time per order on the KV260 board (log scale)")
-    share = t["engine_ns"]["p50"] / (t["compute_ns"]["p50"] + t["out_ns"]["p50"] + t["network_ns"]["p50"])
-    fig.text(0.0, -0.06, f"The decision is {share * 100:.3f}% of the board's round trip. The board's Ethernet port is wired to the "
-             "ARM, so every message crosses Linux.\nA board with networking in the fabric (e.g. a 10 Gb/s card) "
-             "removes the grey bars.", fontsize=11.5, color=INK2)
     fig.tight_layout()
     save(fig, "7_fpga_where_time_goes")
 
