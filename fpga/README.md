@@ -49,6 +49,16 @@ Outputs (gitignored) go to `output/`, data to `data/`.
 
 ---
 
+## Decision-time demo (M4 Max vs FPGA)
+
+```bash
+python3 demo/demo.py          # snapshot at http://localhost:8090
+python3 demo/demo.py -live    # continuous updates
+```
+Setup and troubleshooting: [demo/README.md](demo/README.md).
+
+---
+
 ## Demo runbook: benchmarks and the live race
 
 The setup this was last run on (29 Nov 2026): the **Mac** (M4 Max) runs the exchange, the scoreboard and the CPU contestant; the
@@ -70,7 +80,7 @@ addresses if the network differs. Do steps 1–3 before the audience arrives; st
   tests. Docker Desktop only if you need to rebuild the board program.
 * **Board program** (only after changing `fpga/board/` or `cpu-stoikov/include/`): `fpga/docker/build_board.sh`, then copy it over:
   ```bash
-  scp fpga/board/build-kv260/board_contestant fpga/board/load_overlay.py ubuntu@192.168.10.2:race/
+  scp fpga/board/build-kv260/board_contestant fpga/board/load_overlay.py fpga/board/demo.sh ubuntu@192.168.10.2:race/
   scp -r fpga/vivado/overlay output/fpga_vectors cpu-stoikov/params/INTC_2012-06-21.hex ubuntu@192.168.10.2:race/
   ```
 * **Bitstream** (only after changing `fpga/hls/`, `fpga/probe/`, `fpga/mailbox/` or `fpga/vivado/`): `fpga/docker/run_vivado.sh hls`, then
@@ -90,8 +100,7 @@ Expect `all ... tests passed`, `0 mismatches`, `all latency_probe tests passed` 
 ```bash
 ssh ubuntu@192.168.10.2
 cd ~/race
-source /etc/profile.d/pynq_venv.sh 2>/dev/null || source /usr/local/share/pynq-venv/bin/activate
-sudo -E python3 load_overlay.py overlay/quote_engine.bit     # fast AXI4 mailbox design; stays loaded until reboot
+./demo.sh     # fast AXI4 mailbox design; stays loaded until reboot
 sudo ./board_contestant --engine pl --selftest fpga_vectors  # every golden vector through the real fabric
 ```
 
